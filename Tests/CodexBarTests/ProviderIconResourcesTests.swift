@@ -55,7 +55,7 @@ struct ProviderIconResourcesTests {
         #expect(first.isTemplate)
     }
 
-    @Test(arguments: [UsageProvider.ollama, .llmman, .replicate, .workbuddy])
+    @Test(arguments: [UsageProvider.ollama, .fluence, .llmman, .replicate, .workbuddy])
     func `provider icons use template rendering`(provider: UsageProvider) throws {
         ProviderBrandIcon.resetCacheForTesting()
         defer { ProviderBrandIcon.resetCacheForTesting() }
@@ -93,6 +93,21 @@ struct ProviderIconResourcesTests {
         }
         #expect(visiblePixels > 40)
         #expect(visiblePixels < 240)
+    }
+
+    @Test
+    func `fluence uses its site favicon across app website and serve`() throws {
+        let root = try Self.repoRoot()
+        let svg = try String(
+            contentsOf: root.appending(path: "Sources/CodexBar/Resources/ProviderIcon-fluence.svg"),
+            encoding: .utf8)
+        #expect(svg.contains("M12 0a12 12 0 1 0 0 24"))
+        #expect(svg.contains("fill-rule=\"evenodd\""))
+        let website = try String(contentsOf: root.appending(path: "docs/logos/fluence.svg"), encoding: .utf8)
+        #expect(website == svg)
+        let cli = try String(
+            contentsOf: root.appending(path: "Sources/CodexBarCLI/CLIServeProviderIcons.swift"), encoding: .utf8)
+        #expect(cli.contains("\"ProviderIcon-fluence\": \"\(Data(svg.utf8).base64EncodedString())\""))
     }
 
     @Test
